@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    border-color: #253041;
+  }
+  body {
+    background-color: #0b0f14;
+    color: #e6edf3;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0f14;
+}
+::-webkit-scrollbar-thumb {
+  background: #253041;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #36455d;
+}
+
+.twinx-card {
+  background-color: #151b23;
+  border: 1px solid #253041;
+  border-radius: 0.75rem;
+}
+
+.twinx-btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#00D1FF] px-3.5 py-2 text-xs font-semibold text-[#0B0F14] transition hover:bg-[#33DBFF] disabled:opacity-50;
+}
+
+.twinx-btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#253041] bg-[#1C2430] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-[#00D1FF]/50 hover:text-white disabled:opacity-50;
+}
+
+.twinx-btn-danger {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#FF4D4F]/40 bg-[#FF4D4F]/15 px-3.5 py-2 text-xs font-semibold text-[#FF6B6B] transition hover:bg-[#FF4D4F]/25 disabled:opacity-50;
+}
+
+.twinx-input {
+  @apply w-full rounded-lg border border-[#253041] bg-[#0B0F14] px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-[#00D1FF] focus:outline-none;
+}

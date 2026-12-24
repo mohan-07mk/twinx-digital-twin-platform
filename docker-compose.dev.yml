@@ -1,0 +1,37 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: twinx-backend-dev
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: development
+      DEBUG: "true"
+      DATABASE_URL: sqlite:///./twinx.db
+      SEED_DEMO_DATA: "true"
+      DEFAULT_ADMIN_PASSWORD: ${DEFAULT_ADMIN_PASSWORD:-DevAdmin!2026}
+      DEFAULT_ENGINEER_PASSWORD: ${DEFAULT_ENGINEER_PASSWORD:-DevEng!2026}
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/app/backend/app:ro
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  frontend:
+    image: node:20-alpine
+    container_name: twinx-frontend-dev
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000/api
+      VITE_WS_URL: ws://localhost:8000/ws/telemetry
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    depends_on:
+      - backend

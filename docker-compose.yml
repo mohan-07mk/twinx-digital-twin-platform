@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: twinx-postgres
+    environment:
+      POSTGRES_DB: twinx_db
+      POSTGRES_USER: twinx_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-twinx_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - twinx_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U twinx_user -d twinx_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: twinx-backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set in .env for Docker deployment}
+      DATABASE_URL: postgresql+psycopg2://twinx_user:${POSTGRES_PASSWORD:-twinx_dev_password}@postgres:5432/twinx_db
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: twinx-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  twinx_pgdata:

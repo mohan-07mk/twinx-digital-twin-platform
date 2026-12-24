@@ -1,0 +1,8 @@
+# Optional Hardware-Free CAN & DBC Libraries for TWINX
+# Install alongside backend/requirements.txt when virtual python-can + cantools decoding is desired:
+#   pip install -r backend/requirements-can.txt
+#
+# When these packages are absent, TWINX automatically uses its pure-Python
+# internal virtual CAN bus and little-endian DBC parser (simulation only).
+python-can==4.5.0
+cantools==39.4.5

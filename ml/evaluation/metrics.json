@@ -1,0 +1,208 @@
+{
+  "trained_at": "2026-12-24T15:45:23.691927+00:00",
+  "seed": 42,
+  "test_seed": 1337,
+  "split_strategy": "disjoint_simulation_runs",
+  "dataset_rows": 5760,
+  "train_rows": 4320,
+  "test_rows": 1440,
+  "feature_names": [
+    "temp_norm",
+    "vib_norm",
+    "volt_norm",
+    "curr_norm",
+    "rpm_norm",
+    "press_norm",
+    "speed_norm",
+    "soc_norm",
+    "temp_ratio_warn",
+    "vib_ratio_warn",
+    "volt_low_margin",
+    "curr_ratio_warn",
+    "sensor_missing_flag"
+  ],
+  "dataset_note": "Reproducible synthetic dataset with disjoint train (seed=42) and test (seed=1337) simulation trajectories to prevent temporal autocorrelation leakage. These metrics reflect synthetic simulation profiles, NOT real-world field fleet performance.",
+  "isolation_forest": {
+    "accuracy": 0.7896,
+    "precision": 0.9908,
+    "recall": 0.7667,
+    "f1_score": 0.8644,
+    "confusion_matrix": [
+      [
+        171,
+        9
+      ],
+      [
+        294,
+        966
+      ]
+    ],
+    "labels": [
+      "normal",
+      "anomaly"
+    ]
+  },
+  "random_forest": {
+    "accuracy": 1.0,
+    "precision_weighted": 1.0,
+    "recall_weighted": 1.0,
+    "f1_weighted": 1.0,
+    "labels": [
+      "abnormal_rpm",
+      "equipment_degradation",
+      "excessive_vibration",
+      "high_current",
+      "high_temperature",
+      "low_voltage",
+      "normal",
+      "sensor_malfunction"
+    ],
+    "confusion_matrix": [
+      [
+        180,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        180,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        180,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        180,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        180,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        180,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        180,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        180
+      ]
+    ],
+    "per_class": {
+      "abnormal_rpm": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 180
+      },
+      "equipment_degradation": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 180
+      },
+      "excessive_vibration": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 180
+      },
+      "high_current": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 180
+      },
+      "high_temperature": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 180
+      },
+      "low_voltage": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 180
+      },
+      "normal": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 180
+      },
+      "sensor_malfunction": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 180
+      }
+    },
+    "feature_importances": {
+      "temp_norm": 0.146,
+      "temp_ratio_warn": 0.1226,
+      "volt_norm": 0.1144,
+      "volt_low_margin": 0.1035,
+      "vib_norm": 0.1023,
+      "vib_ratio_warn": 0.1003,
+      "sensor_missing_flag": 0.0794,
+      "curr_ratio_warn": 0.073,
+      "rpm_norm": 0.0724,
+      "curr_norm": 0.069,
+      "press_norm": 0.0094,
+      "soc_norm": 0.0072,
+      "speed_norm": 0.0005
+    }
+  }
+}

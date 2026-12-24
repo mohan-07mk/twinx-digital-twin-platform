@@ -1,0 +1,65 @@
+[
+  {
+    "id": "scenario_1_healthy_elevator",
+    "name": "Scenario 1: Healthy Industrial Elevator",
+    "description": "Baseline nominal operation of the traction elevator under normal passenger duty cycle.",
+    "equipment_code": "ELV-001",
+    "mode": "normal",
+    "fault_type": null,
+    "severity": 0.0
+  },
+  {
+    "id": "scenario_2_elevator_overheating",
+    "name": "Scenario 2: Elevator Motor Overheating",
+    "description": "Thermal runaway trend on elevator traction drive motor with rising winding temperature and current.",
+    "equipment_code": "ELV-001",
+    "mode": "fault",
+    "fault_type": "high_temperature",
+    "severity": 0.9
+  },
+  {
+    "id": "scenario_3_motor_vibration",
+    "name": "Scenario 3: Abnormal Vibration in Industrial Motor",
+    "description": "Bearing wear signature causing severe mechanical vibration spikes and harmonic oscillation.",
+    "equipment_code": "MTR-001",
+    "mode": "fault",
+    "fault_type": "excessive_vibration",
+    "severity": 0.92
+  },
+  {
+    "id": "scenario_4_low_voltage_ecu",
+    "name": "Scenario 4: Low-Voltage Automotive ECU",
+    "description": "12V vehicle charging rail sag triggering P0562 DTC and under-voltage diagnostics.",
+    "equipment_code": "ECU-ENG-001",
+    "mode": "fault",
+    "fault_type": "low_voltage",
+    "severity": 0.88
+  },
+  {
+    "id": "scenario_5_can_interruption",
+    "name": "Scenario 5: CAN Communication Interruption",
+    "description": "Simulated bus-off / frame drop interruption on the virtual CAN bus affecting ECU heartbeat monitoring.",
+    "equipment_code": "ECU-ENG-001",
+    "mode": "fault",
+    "fault_type": "can_comm_failure",
+    "severity": 1.0
+  },
+  {
+    "id": "scenario_6_sensor_failure",
+    "name": "Scenario 6: Automotive Sensor Failure",
+    "description": "Intake/coolant sensor disconnection producing out-of-range rail values and triggering P0113.",
+    "equipment_code": "ECU-ENG-001",
+    "mode": "fault",
+    "fault_type": "sensor_disconnect",
+    "severity": 1.0
+  },
+  {
+    "id": "scenario_7_battery_abnormality",
+    "name": "Scenario 7: Battery System Abnormality",
+    "description": "Excessive discharge current draw and thermal elevation inside EV traction battery pack.",
+    "equipment_code": "BMS-EV-001",
+    "mode": "fault",
+    "fault_type": "high_current",
+    "severity": 0.9
+  }
+]
