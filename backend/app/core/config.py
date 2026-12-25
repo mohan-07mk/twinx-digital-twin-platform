@@ -25,7 +25,12 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 720
 
-    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
+    CORS_ORIGINS: str = (
+        "https://twinx-digital-twin-platform.vercel.app,"
+        "http://localhost:5173,"
+        "http://127.0.0.1:5173,"
+        "http://localhost:3000"
+    )
 
     DATABASE_URL: str = f"sqlite:///{(BACKEND_DIR / 'twinx.db').as_posix()}"
 
@@ -88,7 +93,28 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> List[str]:
-        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        origins: List[str] = []
+        seen = set()
+        for raw in self.CORS_ORIGINS.split(","):
+            origin = raw.strip().rstrip("/")
+            if origin and origin not in seen:
+                origins.append(origin)
+                seen.add(origin)
+
+        # Ensure the production Vercel frontend and local dev origins are preserved
+        # (never combine wildcard '*' with allow_credentials=True).
+        if "*" not in seen:
+            required_origins = (
+                "https://twinx-digital-twin-platform.vercel.app",
+                "http://localhost:5173",
+                "http://127.0.0.1:5173",
+                "http://localhost:3000",
+            )
+            for origin in required_origins:
+                if origin not in seen:
+                    origins.append(origin)
+                    seen.add(origin)
+        return origins
 
     @property
     def dbc_path(self) -> Path:

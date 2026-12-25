@@ -442,3 +442,65 @@ def test_concurrent_simulation_tick_safety():
     # Smoke check background engine lock & direct step_all_running
     res = twin_engine.step_all_running()
     assert res is None or res["type"] == "telemetry_batch"
+
+
+def test_cors_origin_parsing_robustness():
+    s = Settings(CORS_ORIGINS="  https://twinx-digital-twin-platform.vercel.app/ , https://custom.example.com/ ,  ")
+    origins = s.cors_origins_list
+    assert "https://twinx-digital-twin-platform.vercel.app" in origins
+    assert "https://custom.example.com" in origins
+    assert "http://localhost:5173" in origins
+    assert all(not o.endswith("/") for o in origins)
+    assert "*" not in origins
+
+
+def test_cors_preflight_and_post_login_headers(client):
+    vercel_origin = "https://twinx-digital-twin-platform.vercel.app"
+
+    # OPTIONS preflight for /api/auth/login
+    preflight = client.options(
+        "/api/auth/login",
+        headers={
+            "Origin": vercel_origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "Content-Type, Authorization",
+        },
+    )
+    assert preflight.status_code == 200, preflight.text
+    assert preflight.headers.get("access-control-allow-origin") == vercel_origin
+    assert preflight.headers.get("access-control-allow-credentials") == "true"
+    allow_methods = preflight.headers.get("access-control-allow-methods", "")
+    assert "POST" in allow_methods.upper()
+    allow_headers = preflight.headers.get("access-control-allow-headers", "").lower()
+    assert "content-type" in allow_headers
+    assert "authorization" in allow_headers
+
+    # Actual POST /api/auth/login must also include CORS headers (even on 401 invalid credentials)
+    post_res = client.post(
+        "/api/auth/login",
+        headers={"Origin": vercel_origin},
+        json={"email": "admin@twinx.io", "password": TEST_ADMIN_PW},
+    )
+    assert post_res.status_code == 200, post_res.text
+    assert post_res.headers.get("access-control-allow-origin") == vercel_origin
+    assert post_res.headers.get("access-control-allow-credentials") == "true"
+
+    # Error response (401) must also preserve CORS headers so browser can read JSON error
+    err_res = client.post(
+        "/api/auth/login",
+        headers={"Origin": vercel_origin},
+        json={"email": "admin@twinx.io", "password": "wrong-password"},
+    )
+    assert err_res.status_code == 401
+    assert err_res.headers.get("access-control-allow-origin") == vercel_origin
+
+    # Disallowed origin must NOT receive Access-Control-Allow-Origin
+    bad_preflight = client.options(
+        "/api/auth/login",
+        headers={
+            "Origin": "https://evil.example.com",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert bad_preflight.status_code == 400
+    assert "access-control-allow-origin" not in bad_preflight.headers

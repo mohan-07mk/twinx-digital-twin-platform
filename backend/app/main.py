@@ -32,6 +32,7 @@ settings = get_settings()
 async def lifespan(app: FastAPI):
     settings.validate_runtime_security()
     logger.info("Starting %s v%s (env=%s)", settings.APP_NAME, settings.APP_VERSION, settings.APP_ENV)
+    logger.info("CORS allowed origins: %s", settings.cors_origins_list)
     init_db()
     db = SessionLocal()
     try:
@@ -58,9 +59,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+cors_origins = settings.cors_origins_list
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins_list,
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
