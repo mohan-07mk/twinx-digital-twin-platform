@@ -11,8 +11,37 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square)](https://www.docker.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-slate?style=flat-square)](LICENSE)
 
-**Repository:** `twinx-digital-twin-platform`  
+**Repository:** [`mohan-07mk/twinx-digital-twin-platform`](https://github.com/mohan-07mk/twinx-digital-twin-platform)  
 **Topics:** `digital-twin` · `predictive-maintenance` · `automotive-software` · `virtual-ecu` · `can-bus` · `machine-learning` · `anomaly-detection` · `python` · `fastapi` · `react` · `typescript` · `industrial-iot`
+
+---
+
+## 🚀 Live Demo
+
+**[Open Live TWINX Dashboard → https://twinx-digital-twin-platform.vercel.app](https://twinx-digital-twin-platform.vercel.app)**
+
+- **Live Frontend:** [https://twinx-digital-twin-platform.vercel.app](https://twinx-digital-twin-platform.vercel.app)
+- **Backend API:** [https://twinx-digital-twin-platform.onrender.com](https://twinx-digital-twin-platform.onrender.com) · [Interactive API Docs (`/docs`)](https://twinx-digital-twin-platform.onrender.com/docs)
+
+The production platform is deployed and supports Digital Twin simulation, live telemetry, virtual CAN/ECU diagnostics, AI-powered anomaly detection, predictive maintenance recommendations, automated ECU validation, and downloadable PDF/CSV reports.
+
+> *Note: On the free/starter Render tier, the first request after inactivity may take a few seconds while the backend instance wakes up.*
+
+### Deployment Architecture
+
+| Component | Hosting Platform | Role |
+|---|---|---|
+| **Frontend** | **Vercel** | React 18 + TypeScript + Vite SPA ([twinx-digital-twin-platform.vercel.app](https://twinx-digital-twin-platform.vercel.app)) |
+| **Backend** | **Render** | FastAPI REST API, WebSocket stream, simulation engine & ML inference ([twinx-digital-twin-platform.onrender.com](https://twinx-digital-twin-platform.onrender.com)) |
+| **Database** | **Supabase PostgreSQL** | Managed relational storage for all 17 Alembic-migrated tables |
+
+```mermaid
+flowchart LR
+    User["Browser Client"] -->|HTTPS / WSS| Vercel["Frontend — Vercel (React + Vite)"]
+    Vercel -->|REST API + JWT| Render["Backend — Render (FastAPI + Uvicorn)"]
+    Vercel -->|Live Telemetry WS| Render
+    Render -->|SQLAlchemy + Alembic| Supabase["Database — Supabase PostgreSQL"]
+```
 
 ---
 
