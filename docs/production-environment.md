@@ -13,6 +13,9 @@ Every runtime setting is managed via environment variables parsed by Pydantic `B
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | No | `720` (`240` recommended in prod) | Token lifetime in minutes. |
 | `CORS_ORIGINS` | **Yes** (no `*`) | `http://localhost:5173,...` | Comma-separated allowed browser origins. |
 | `DATABASE_URL` | **Yes** (PostgreSQL) | `sqlite:///./twinx.db` | SQLAlchemy connection string (`postgresql+psycopg2://...`). |
+| `ADMIN_EMAIL` | Recommended (first boot) | `""` | Email for idempotent production admin bootstrap (independent of `SEED_DEMO_DATA`). |
+| `ADMIN_PASSWORD` | Recommended (first boot) | `""` | Bcrypt-hashed initial admin password (`>= 8` chars, `<= 72` bytes). Never overwrites existing accounts or logs secrets. |
+| `ADMIN_FULL_NAME` | No | `TWINX System Admin` | Display name for the bootstrapped admin account. |
 | `SEED_DEMO_DATA` | No | `true` (`false` in prod) | Seeds demo equipment, ECUs, test suite, and (if passwords set) users. |
 | `DEFAULT_ADMIN_EMAIL` | Only if seeding | `admin@twinx.io` | Initial admin email when `SEED_DEMO_DATA=true`. |
 | `DEFAULT_ADMIN_PASSWORD` | Only if seeding in prod | `""` | Must be set explicitly via env when seeding in production. |

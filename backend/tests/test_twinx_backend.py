@@ -82,6 +82,89 @@ def test_production_security_guard():
     with pytest.raises(RuntimeError, match="CORS_ORIGINS"):
         bad_cors.validate_runtime_security()
 
+    bad_partial_admin = Settings(
+        APP_ENV="production",
+        SECRET_KEY="a" * 40,
+        SEED_DEMO_DATA=False,
+        CORS_ORIGINS="https://twinx.example.com",
+        ADMIN_EMAIL="admin@twinx.io",
+        ADMIN_PASSWORD="",
+    )
+    with pytest.raises(RuntimeError, match="ADMIN_EMAIL"):
+        bad_partial_admin.validate_runtime_security()
+
+    bad_placeholder_admin = Settings(
+        APP_ENV="production",
+        SECRET_KEY="a" * 40,
+        SEED_DEMO_DATA=False,
+        CORS_ORIGINS="https://twinx.example.com",
+        ADMIN_EMAIL="admin@twinx.io",
+        ADMIN_PASSWORD="REPLACE_WITH_PASSWORD",
+    )
+    with pytest.raises(RuntimeError, match="ADMIN_PASSWORD"):
+        bad_placeholder_admin.validate_runtime_security()
+
+
+def test_admin_bootstrap_lifecycle_and_no_overwrite(client, caplog):
+    from app.core.database import SessionLocal
+    from app.models.entities import User
+    from app.services.bootstrap import bootstrap_admin_user
+
+    db = SessionLocal()
+    try:
+        # 1. Skips when unconfigured
+        res_skip = bootstrap_admin_user(db, email="", password="")
+        assert res_skip["action"] == "skipped"
+
+        # 2. Rejects placeholder / short passwords
+        assert bootstrap_admin_user(db, email="boot-admin@twinx.io", password="CHANGE_ME_12345")["reason"] == "placeholder_password"
+        assert bootstrap_admin_user(db, email="boot-admin@twinx.io", password="short")["reason"] == "password_too_short"
+
+        # 3. Creates admin user with bcrypt hash
+        init_pw = "BootAdmin#2026!"
+        res_create = bootstrap_admin_user(db, email="  Boot-Admin@Twinx.io  ", password=init_pw)
+        assert res_create == {"action": "created", "role": "admin"}
+
+        user = db.query(User).filter(User.email == "boot-admin@twinx.io").first()
+        assert user is not None
+        assert user.role == "admin"
+        assert user.is_active is True
+        assert user.hashed_password.startswith("$2")
+        assert init_pw not in user.hashed_password
+        assert init_pw not in caplog.text
+
+        # 4. Login returns JWT and passes admin-only RBAC
+        login_res = client.post("/api/auth/login", json={"email": "boot-admin@twinx.io", "password": init_pw})
+        assert login_res.status_code == 200
+        assert init_pw not in login_res.text
+        assert "hashed_password" not in login_res.text
+        assert login_res.json()["user"]["role"] == "admin"
+        boot_headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+        assert client.get("/api/audit-logs", headers=boot_headers).status_code == 200
+
+        # 5. Re-running bootstrap with a DIFFERENT password MUST NOT overwrite existing password
+        alt_pw = "DifferentPw#2026!"
+        res_exists = bootstrap_admin_user(db, email="boot-admin@twinx.io", password=alt_pw)
+        assert res_exists == {"action": "exists", "role": "admin"}
+        assert client.post("/api/auth/login", json={"email": "boot-admin@twinx.io", "password": init_pw}).status_code == 200
+        assert client.post("/api/auth/login", json={"email": "boot-admin@twinx.io", "password": alt_pw}).status_code == 401
+
+        # 6. Refuses to escalate or overwrite existing non-admin account
+        reg = client.post("/api/auth/register", json={
+            "email": "existing-eng@twinx.io",
+            "full_name": "Existing Engineer",
+            "password": "EngPassword!2026",
+            "role": "engineer",
+        })
+        assert reg.status_code == 201
+        conflict = bootstrap_admin_user(db, email="existing-eng@twinx.io", password="NewAdminPassword!2026")
+        assert conflict == {"action": "conflict_non_admin", "role": "engineer"}
+        still_eng = db.query(User).filter(User.email == "existing-eng@twinx.io").first()
+        assert still_eng.role == "engineer"
+        assert client.post("/api/auth/login", json={"email": "existing-eng@twinx.io", "password": "EngPassword!2026"}).status_code == 200
+    finally:
+        db.close()
+
 
 def test_auth_register_login_me_and_role_escalation_blocked(client):
     # Admin self-registration must be rejected at schema validation layer

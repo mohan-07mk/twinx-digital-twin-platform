@@ -41,6 +41,11 @@ class Settings(BaseSettings):
     MQTT_BROKER_PORT: int = 1883
     MQTT_TOPIC_PREFIX: str = "twinx/telemetry"
 
+    # Production admin bootstrap (independent of SEED_DEMO_DATA; never overwrites existing passwords)
+    ADMIN_EMAIL: str = ""
+    ADMIN_PASSWORD: str = ""
+    ADMIN_FULL_NAME: str = "TWINX System Admin"
+
     SEED_DEMO_DATA: bool = True
     DEFAULT_ADMIN_EMAIL: str = "admin@twinx.io"
     DEFAULT_ADMIN_PASSWORD: str = ""
@@ -62,6 +67,17 @@ class Settings(BaseSettings):
             ):
                 raise RuntimeError(
                     "In production mode, SECRET_KEY must be set via environment variable (>= 32 random characters)."
+                )
+            if bool(self.ADMIN_EMAIL.strip()) != bool(self.ADMIN_PASSWORD):
+                raise RuntimeError(
+                    "In production mode, both ADMIN_EMAIL and ADMIN_PASSWORD must be set together (or both omitted)."
+                )
+            if self.ADMIN_PASSWORD and (
+                len(self.ADMIN_PASSWORD) < 8
+                or self.ADMIN_PASSWORD.upper().startswith(("CHANGE_ME", "REPLACE_WITH"))
+            ):
+                raise RuntimeError(
+                    "In production mode, ADMIN_PASSWORD must be at least 8 characters and not a placeholder value."
                 )
             if self.SEED_DEMO_DATA and (not self.DEFAULT_ADMIN_PASSWORD or not self.DEFAULT_ENGINEER_PASSWORD):
                 raise RuntimeError(

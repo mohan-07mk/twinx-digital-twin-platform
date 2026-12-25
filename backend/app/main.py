@@ -21,6 +21,7 @@ from app.api.deps import rate_limit_check
 from app.core.config import get_settings
 from app.core.database import SessionLocal, init_db
 from app.core.logging import logger
+from app.services.bootstrap import bootstrap_admin_user
 from app.services.seed import seed_database
 from app.simulation.engine import twin_engine
 
@@ -34,6 +35,7 @@ async def lifespan(app: FastAPI):
     init_db()
     db = SessionLocal()
     try:
+        bootstrap_admin_user(db)
         seed_database(db)
     finally:
         db.close()
